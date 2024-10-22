@@ -1,0 +1,37 @@
+---
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++23
+
+IndentWidth: 2
+TabWidth: 2
+UseTab: Never
+ColumnLimit: 80
+AccessModifierOffset: -2
+IndentCaseLabels: false
+NamespaceIndentation: None
+
+PointerAlignment: Right
+ReferenceAlignment: Pointer
+
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+IncludeCategories:
+  - Regex: '^"gaia/.*"'
+    Priority: 1
+  - Regex: '^"(llvm|clang)/.*"'
+    Priority: 2
+  - Regex: '^<.*>'
+    Priority: 3
+  - Regex: '.*'
+    Priority: 4
+
+AlwaysBreakTemplateDeclarations: Yes
+BinPackParameters: true
+BinPackArguments: true
+...

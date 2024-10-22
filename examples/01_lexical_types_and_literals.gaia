@@ -1,0 +1,73 @@
+// Commentaire sur une ligne
+/// Commentaire de doc (traité comme commentaire standard)
+/* Commentaire de bloc
+   /* non imbriqué, se termine au premier marqueur */
+
+module LexicalAndTypes {
+    // Identifiants Unicode et mots-clés comme sous-chaînes
+    export let café_Δ = 42;
+    let className = 100;
+    let _ = "discarded";
+    let _ = "can be redeclared in same scope";
+
+    // Littéraux entiers & flottants
+    export const BIN: UInt8 = 0b1010_1010;
+    export const OCT = 0o12_345u16;
+    export const HEX: UInt32 = 0xDEAD_BEEF;
+    export const NEG = -128; // Inféré Int8
+    export const UNARY_NEG = -(42); // Négation unaire
+
+    export const FLOAT_64 = 1.5e-3;
+    @ignore(numeric-floating-point-precision-loss)
+    export const FLOAT_32 = 3.1415926535f32;
+
+    // Caractères et chaînes (encodages & échappements)
+    let c8 = u8'a';
+    let c16 = u16'é';
+    let c32 = u32'€';
+    let hex_esc = "\x{C3}\x{A9}\n\r\t\\\'\"\0";
+
+    let multiline = "Ligne 1
+        Ligne 2 concaténée";
+
+    let raw_single = """Contenu "brut" sans échappement \n""";
+    let raw_multi = """"
+        Ligne 1 avec """ guillemets
+        Ligne 2
+"""";
+
+    // Tableaux, Slices et Pointeurs
+    export fn test_pointers_and_arrays(mut arr: [5]Int32) -> []Int32 {
+        let inferred_arr =;
+        let explicit_arr = Int64;
+        let nested = [[1, 2], [3, 4]];
+
+        let slice: []Int32 = arr;
+        let sub_slice = slice[1..3];     // Inclusif
+        let excl_slice = slice[1...4];   // Exclusif
+
+        let ptr: &Int32 = &arr[0];
+        let mut_ptr: &mut Int32 = &mut arr[1];
+        let nullable_ptr: *Int32 = null;
+        let array_ptr: [&]mut Int32 = arr.advance_unchecked(1);
+        let null_arr_ptr: [*]Int32 = null;
+
+        let coalesced = nullable_ptr ?? 99;
+        let cast_val = (arr[0] as Int64);
+
+        return sub_slice;
+    }
+
+    // Tuples & Déstructuration
+    export fn test_tuples() {
+        let empty = ();
+        let single = (42,);
+        let mut pair: (Int32, (Bool, Float64)) = (10, (true, 2.5));
+        pair.0 = 20;
+
+        let a, ...rest, b = (1, 2, 3, 4, 5);
+        let mut x = 0;
+        let mut y = 0;
+        (x, y) = (100, 200);
+    }
+}

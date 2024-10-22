@@ -1,0 +1,37 @@
+module LexerEdgeCases {
+    export fn test_maximal_munch() {
+        let mut a = 10;
+        let mut b = 20;
+        let ptr = &a;
+
+        // Opérateurs collés sans espaces : maximal munch
+        let c = a+++b;          // (a++) + b
+        let d = a---b;          // (a--) - b
+        let e = a+-+b;          // a + (- (+b))
+        let f = a+*ptr;         // a + (*ptr)
+        let g = a/&b;           // a / (&b) -> ne doit PAS démarrer un commentaire !
+        let h = a<=>b;          // Opérateur spaceship
+        let i = a<<=1;          // Shift assign
+        let j = 0..10;          // Plage inclusive
+        let k = 0...10;         // Plage exclusive
+
+        // Chaînes brutes avec 4 et 5 guillemets contenant des séquences de 3 et 4 guillemets
+        let r4 = """"Contient """ trois guillemets"""";
+        let r5 = """""
+    Ligne avec """ et """" à l'intérieur
+    Pas de fermeture ici : """"
+""""";
+
+        // Chaînes multi-lignes ordinaires et échappements numériques limites
+        let multi = "Début
+        Fin"; // Doit concaténer sans saut de ligne
+        let num_esc = "\x{0}\o{0}\b{0000_0000}\x{FF}";
+    }
+
+    // Mots-clés utilisés comme sous-chaînes ou identifiants quasi-identiques
+    fn class_() {}
+    fn _class() {}
+    fn Class() {}
+    fn sub() {} // 'sub' n'est contextuel que dans pub(sub)
+    fn sizeof() {} // 'sizeof' est une macro built-in, pas un mot-clé réservé
+}

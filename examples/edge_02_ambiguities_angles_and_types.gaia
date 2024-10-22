@@ -1,0 +1,44 @@
+module SyntaxAmbiguities {
+    class Box<T> {
+        pub val: T;
+        pub init(mut self, v: T) { self.val = v; }
+    }
+
+    const N: Size = 4;
+
+    export fn test_angle_brackets_and_types() {
+        // Chevrons imbriqués (>> ne doit pas être lu comme shift-right dans un type)
+        let nested: Box<Box<Box<Int32>>> = Box<Box<Box<Int32>>>(Box<Box<Int32>>(Box<Int32>(1)));
+
+        // Expressions comparatives imbriquées dans des arguments génériques
+        let cond_type: Box<Int32> = Box<Int32>(1);
+        let shift_expr = 16 >> 2;
+        let cmp_expr = (1 < 2) && (3 > 2);
+
+        // Désambiguïsation Parenthèses vs Tuples vs Appels
+        let not_a_tuple = (42);                 // Int32
+        let one_tuple = (42,);                  // (Int32,)
+        let empty_tuple = ();                   // ()
+        let tuple_of_tuples = ((1,), (2, 3));   // ((Int32,), (Int32, Int32))
+        let explicit_tuple_ctor = (Int32, Bool)(10, true);
+
+        // Combinaisons complexes de pointeurs, tableaux, slices et mutabilité
+        let p1: &mut &Int32 = ...;
+        let p2: *mut *Int32 = null;
+        let p3: [&]mut *mut [4]Int32 = ...;
+        let p4: []mut []Int32 = ...;
+        let p5: [2][3]mut Int32 = ...;
+
+        // Pointeurs de membres avec signatures complexes
+        let mp1: Box<Int32>::*Int32 = &Box<Int32>::val;
+        let mp2: Box<Int32>::&fn(mut self, x: Int32) -> &Self = ...;
+    }
+
+    // Expressions conditionnelles imbriquées (associativité à droite) et coalescing
+    export fn test_ternary_and_coalescing(a: *Int32, b: *Int32, c: Bool) -> Int32 {
+        let res1 = c ? 1 : false ? 2 : 3;       // c ? 1 : (false ? 2 : 3)
+        let res2 = a ?? b ?? 0;                 // a ?? (b ?? 0)
+        let res3 = c ? a ?? 1 : b ?? 2;
+        return res1 + res2 + res3;
+    }
+}
