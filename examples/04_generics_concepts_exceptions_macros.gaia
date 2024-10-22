@@ -1,0 +1,113 @@
+import "C" <stdio.h>;
+import "C++" <vector>;
+
+import "C++" {
+    namespace native_ns {
+        struct NativeData { int x; };
+    }
+}
+
+module AdvancedFeatures {
+    // Concepts et clauses requires
+    concept Addable<T> = requires(a: T, b: T) {
+        { a + b } -> ConvertibleTo<T>;
+        type T::Scalar;
+    };
+
+    concept NumericContainer<T> = Addable<T> && !IsPtr<T>;
+
+    // Fonction constante et branchement compile-time
+    const fn compute_size<T>(base: Size) -> Size {
+        const if sizeof(T) > 4 {
+            return base * 2;
+        } else const if sizeof(T) == 4 {
+            return base;
+        } else {
+            return 1;
+        }
+    }
+
+    // Classe générique avec paramètres imbriqués et variadiques
+    export class TuplePack<Head, Tail...> {
+        head: Head;
+
+        pub fn fold_sum<Args...>(self, args: Args...) -> Int64
+            requires Addable<Head>
+        {
+            // Fold expressions (C++17 style)
+            let unary_left = (... + args);
+            let binary_right = (args + ... + 0);
+            return binary_right;
+        }
+
+        pub fn risky<U>(self, val: U) -> Int32 throw (RuntimeError, Int32) {
+            if false {
+                throw RuntimeError("Erreur");
+            }
+            return 42;
+        }
+    }
+
+    // Spécialisation explicite complète
+    specialize class TuplePack<Bool> {
+        flag: Bool = true;
+    }
+
+    specialize fn TuplePack::risky<Bool, Int32>(self, val: Int32) -> Int32 throw (RuntimeError, Int32) {
+        return 0;
+    }
+
+    // Gestion des exceptions et lambdas
+    @warnings(error, *)
+    @warnings(ignore, style-*)
+    @inline
+    export fn test_exceptions_and_lambdas(pack: &TuplePack<Int32, Int32>) throw (Exception) {
+        let mut factor = 10;
+
+        // Lambda avec types de capture explicites et contrat d'exception
+        let closure: fn [&mut Int32, Int32] (Int32) -> Int32 throw (RuntimeError) =
+            fn [&mut factor, factor] (x: Int32) -> Int32 throw (RuntimeError) {
+                if x < 0 {
+                    throw RuntimeError("Négatif");
+                }
+                factor += x;
+                return factor;
+            };
+
+        // Try préfixe et catch postfixe
+        let res1 = try closure(5);
+        let res2 = closure(-1) catch err: &RuntimeError {
+            0
+        };
+
+        // Bloc try / catch multiple + rethrow
+        try {
+            let v = try pack.risky(10);
+        } catch err: &RuntimeError {
+            throw;
+        } catch code: &Int32 {
+            printf("Code: %d\n", *code);
+        } catch unknown {
+            // Catch-all non typé
+        }
+    }
+
+    // Macro et métaprogrammation AST
+    export macro make_addition(lhs: Expression, rhs: Expression) -> Expression {
+        if is_expression(lhs) && is_expression(rhs) {
+            return Expression::Binary {
+                operator: BinaryOperator::Add,
+                left: lhs,
+                right: rhs
+            };
+        }
+        return lhs;
+    }
+
+    // Export ABI C
+    export "C" fn gaia_c_entry(x: Int32) -> Int32 {
+        let vec = std::vector<Int32>();
+        vec.push_back(x);
+        return make_addition(x, 10);
+    }
+}

@@ -1,0 +1,63 @@
+module PatternsAndVariadics {
+    enum struct Nested {
+        Empty,
+        Pair(Int32, (Bool, Float64)),
+        Record { a: Int32; b: Int32; c: Int32; }
+    }
+
+    // Utilisation simultanée de '...' pour packs variadiques, fold expressions et expansion
+    fn variadic_madness<T, Packs...>(first: T, rest: Packs...) -> Int64 {
+        // Les 4 formes de fold expressions C++17
+        let f1 = (... + rest);              // Unary left fold
+        let f2 = (rest + ...);              // Unary right fold
+        let f3 = (0 + ... + rest);          // Binary left fold
+        let f4 = (rest + ... + 0);          // Binary right fold
+
+        // Expansion de tuple mélangée à des arguments normaux
+        let tup = (1, 2, 3);
+        helper(...tup, 4, ...tup);
+
+        // Déstructuration avec reste en début, milieu et fin
+        let head, ...mid, tail = (10, 20, 30, 40, 50);
+        let ...only_rest = (1,);
+        let ..._ = ();
+
+        return f3;
+    }
+
+    fn helper(a: Int32, b: Int32, c: Int32, d: Int32, e: Int32, f: Int32, g: Int32) {}
+
+    // Lambdas avec captures complexes, sans paramètres, et retour inféré vs explicite
+    export fn test_lambdas_and_match(n: &mut Nested) {
+        let a = 1;
+        let mut b = 2;
+
+        // Lambda minimale et lambda avec types de capture explicites + exceptions
+        let l_min = fn [] () {};
+        let l_complex: fn [&Int32, &mut Int32, Int32] () -> Int32 throw (Exception) =
+            fn [&a, &mut b, a] () -> Int32 throw (Exception) {
+                b += a;
+                return b;
+            };
+
+        // Match imbriqué et déstructuration profonde
+        match n {
+            Nested::Empty => {},
+            Nested::Pair(x, (flag, _)) => {
+                match x {
+                    0..10 => {},
+                    10...20 | 30 | 40..50 => {},
+                    _ => {}
+                }
+            },
+            Nested::Record { a: mut local_a, ...rem } => {
+                local_a = 99;
+            }
+        }
+
+        // Appels chaînés sur temporaires, déréférencements et casts
+        let val = l_complex() catch err {
+            val = 0 as Int64;
+        }
+    }
+}

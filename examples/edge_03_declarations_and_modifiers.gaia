@@ -1,0 +1,66 @@
+module DeclarationsEdgeCases {
+    class FriendA {}
+    class FriendB {}
+
+    virtual class BaseA {
+        pub virtual fn action(self) {}
+        pub virtual fn <=>(self, other: &Self) -> Int32 { return 0; }
+        pub const deinit(mut self) {}
+    }
+
+    // Héritage multiple avec visibilités et virtualité dans différents ordres
+    class ComplexDerived : pub virtual BaseA, pub(sub) FriendA, FriendB {
+        // Visibilité granulaire avec liste de types et mot-clé contextuel 'sub'
+        pub(sub) prot_field: Int32 = 1;
+        pub(FriendA, FriendB) friend_field: Int32 = 2;
+
+        // Constructeurs et destructeurs spéciaux
+        pub const init(mut self, other: &Self) {}
+        pub init(mut self, other: &mut Self) {}
+        pub init(mut self, move other: Self) {}
+        pub implicit init(mut self, x: Int32) {}
+
+        // Opérateurs préfixes, postfixes, appel, index multi-arguments et conversion implicite
+        pub fn ++(mut self) -> &Self { return &self; }
+        pub fn (mut self)++ -> Self { return self; }
+        pub fn --(mut self) -> &Self { return &self; }
+        pub fn (mut self)-- -> Self { return self; }
+        pub fn ()(self, a: Int32, b: Int32, c: Int32) -> Int32 { return a; }
+        pub fn [](self, i: Size, j: Size, k: Size) -> Int32 { return 0; }
+        pub fn implicit(self) -> Bool { return true; }
+
+        // Suppression d'opérateurs synthétisés
+        pub delete fn +=(mut self, other: &Self);
+        pub delete fn ==(self, other: &Self);
+    }
+
+    // Chaînage de const if / else const if / else if
+    const fn branching_edge<T>() -> Int32 {
+        const if sizeof(T) == 1 {
+            return 1;
+        } else const if sizeof(T) == 2 {
+            return 2;
+        } else if true {
+            // 'else if' standard imbriqué dans le 'else' du 'const if'
+            return 3;
+        } else {
+            return 4;
+        }
+    }
+
+    // Annotations complexes avec arguments non-quotés (tirets), quotés et inline sur expressions
+    @warnings(error, *)
+    @warnings(warning, numeric-floating-point-precision-loss, style-*)
+    @deprecated("Message avec des virgules, des parenthèses () et des \"guillemets\"")
+    export fn annotated_edge() {
+        let x = @ignore(numeric-floating-point-precision-loss) (0.1f32 + 0.2f32);
+
+        @likely if x > 0.0f32 {
+            // ...
+        } @unlikely else if x < 0.0f32 {
+            // ...
+        } @unlikely else {
+            // ...
+        }
+    }
+}

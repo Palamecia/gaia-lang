@@ -1,0 +1,86 @@
+module ControlFlow {
+    implicit enum Status {
+        Idle = 0,
+        Running = 1,
+        Paused = 5,
+        Stopped
+    }
+
+    enum struct Event {
+        Quit,
+        KeyPress(CodeUnit32),
+        MouseMove {
+            x: Float64;
+            y: Float64;
+        }
+    }
+
+    fn get_nullable() -> *Int32 {
+        return null;
+    }
+
+    export fn test_branches(mut items: []Int32, evt: &mut Event) {
+        // If / Else / If-let / Initializer
+        if let val = get_nullable() {
+            let deref = *val;
+        } else if (let mut i = 0; i < 10) {
+            i += 1;
+        } else {
+            // Bloc else
+        }
+
+        // Switch avec initialisation, plages et fallthrough explicite
+        switch let code = 15 {
+            case 1 | 2 | 3:
+                break;
+            case 4..10:
+                continue; // Fallthrough explicite obligatoire
+            case 11...20:
+                let scoped = "local au case";
+                break;
+            default:
+                break;
+        }
+
+        // Boucles avec labels, while-let et range-based for
+        outer_loop: while let ptr = get_nullable() {
+            inner_loop: for (let mut k = 0; k < 5; ++k) {
+                if k == 2 {
+                    continue inner_loop;
+                }
+                if k == 4 {
+                    break outer_loop;
+                }
+            }
+        }
+
+        do {
+            items[0] = 0;
+        } while false;
+
+        // Itération sur plages et collections
+        for i in 0..10 { }
+        for mut val: Int32 in items {
+            val = 42;
+        }
+        for consumed in move items { }
+
+        // Pattern Matching
+        match evt {
+            Event::Quit => {
+                return;
+            },
+            Event::KeyPress(ch) => {
+                let c = ch;
+            },
+            Event::MouseMove { x: mut mx, y, ... } => {
+                mx = 0.0;
+            }
+        }
+
+        match 42 {
+            0..10 | 20...30 => {},
+            _ => {}
+        }
+    }
+}

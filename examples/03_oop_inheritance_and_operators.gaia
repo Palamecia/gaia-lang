@@ -1,0 +1,123 @@
+module ObjectOriented {
+    struct Point {
+        x: Float64 = 0.0;
+        y: Float64 = 0.0;
+    }
+
+    extend Point {
+        pub fn norm_sq(self) -> Float64 {
+            return self.x * self.x + self.y * self.y;
+        }
+    }
+
+    virtual class Entity {
+        pub(sub) id: UInt64;
+        secret: Int32 = 0;
+
+        pub init(mut self, id: UInt64) {
+            self.id = id;
+            Entity::on_spawn(); // Appel qualifié dans init
+        }
+
+        pub virtual fn update(mut self, dt: Float32);
+
+        pub virtual fn on_spawn(self) {}
+
+        pub deinit(mut self) {}
+    }
+
+    virtual class Renderable : pub virtual Entity {
+        pub init(mut self) {
+            Entity::init(0);
+        }
+
+        pub override fn update(mut self, dt: Float32) {}
+        pub virtual fn draw(self) {}
+    }
+
+    virtual class Collidable : pub virtual Entity {
+        pub init(mut self) {
+            Entity::init(0);
+        }
+
+        pub override fn update(mut self, dt: Float32) {}
+    }
+
+    final class Player : pub Renderable, pub Collidable {
+        pub(Entity) name: [16]CodeUnit8;
+        pos: Point;
+
+        pub Renderable::init; // Héritage sélectif de constructeur
+
+        pub init(mut self, id: UInt64, pos: Point) {
+            Entity::init(id);
+            Renderable::init();
+            Collidable::init();
+            self.pos = pos;
+        }
+
+        // Override multiple et final
+        pub final fn update(mut self, dt: Float32) {
+            self.Renderable::update(dt);
+            self.Collidable::update(dt);
+        }
+
+        // Surcharge d'opérateurs (unaire, binaire, préfixe/postfixe, index, appel)
+        pub fn +(self, other: &Self) -> Self {
+            return Player(self.id, Point { x: self.pos.x + other.pos.x, y: self.pos.y });
+        }
+
+        pub fn -(self) -> Self {
+            return Player(self.id, Point { x: -self.pos.x, y: -self.pos.y });
+        }
+
+        pub fn ++(mut self) -> &Self {
+            self.id += 1;
+            return &self;
+        }
+
+        pub fn (mut self)++ -> Self {
+            let copy = self;
+            self.id += 1;
+            return copy;
+        }
+
+        pub fn [](self, row: Size, col: Size) -> Float64 {
+            return self.pos.x;
+        }
+
+        pub fn ()(self, factor: Float64) -> Float64 {
+            return self.pos.x * factor;
+        }
+
+        // Conversion implicite et opérateur supprimé
+        pub implicit init(mut self, id: UInt64) {
+            Entity::init(id);
+        }
+
+        pub fn implicit(self) -> Bool {
+            return self.id != 0;
+        }
+
+        pub delete fn =(mut self, other: &Self);
+    }
+
+    // Surcharge globale d'allocation
+    extend {
+        fn new(size: Size, align: Size) -> [&]mut Byte throw (MemoryError);
+        fn delete(ptr: [&]mut Byte, size: Size, align: Size);
+    }
+
+    export fn test_oop_features(storage: [&]mut Byte) {
+        let mut p = new Player(1, Point { x: 1.0, y: 2.0 });
+        let member_ptr: Player::&Point = &Player::pos;
+        let current_pos = p->*member_ptr;
+
+        let in_place = new (storage) Player(2, current_pos);
+        delete() in_place; // Destruction sans désallocation
+
+        let dyn_arr = new [4]Point;
+        delete[] dyn_arr;
+        delete p;
+    }
+}
