@@ -1,0 +1,4 @@
+[project]
+
+[targets.std]
+path = "src/main.gaia"
